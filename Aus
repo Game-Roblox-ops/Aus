@@ -1,0 +1,62 @@
+-- Services
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local mouse = player:GetMouse()
+local character = player.Character or player.CharacterAdded:Wait()
+local rootPart = character:WaitForChild("HumanoidRootPart")
+
+-- Function to find nearest player
+local function getNearestPlayer()
+    local nearestPlayer
+    local shortestDistance = math.huge
+
+    for _, p in pairs(Players:GetPlayers()) do  
+        if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then  
+            local distance = (rootPart.Position - p.Character.HumanoidRootPart.Position).Magnitude  
+            if distance < shortestDistance then  
+                shortestDistance = distance  
+                nearestPlayer = p  
+            end  
+        end  
+    end  
+    
+    return nearestPlayer
+end
+
+-- GUI creation
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "Combo"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = player:WaitForChild("PlayerGui")
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 100, 0, 50) -- smaller frame
+Frame.Position = UDim2.new(0.5, -50, 0.5, -25)
+Frame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+Frame.Active = true
+Frame.Draggable = true
+Frame.Parent = ScreenGui
+
+local Button = Instance.new("TextButton")
+Button.Size = UDim2.new(1, -10, 1, -10) -- fit nicely inside frame
+Button.Position = UDim2.new(0, 5, 0, 5)
+Button.Text = "TP & C"
+Button.BackgroundColor3 = Color3.fromRGB(100, 100, 255)
+Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+Button.Parent = Frame
+
+-- Button click action
+Button.MouseButton1Click:Connect(function()
+    local target = getNearestPlayer()
+    if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+        rootPart.CFrame = target.Character.HumanoidRootPart.CFrame + Vector3.new(0, 3, 0)
+
+        -- Press C key once  
+        local VirtualInputManager = game:GetService("VirtualInputManager")  
+        VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.C, false, game)  
+        VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.C, false, game)  
+    end
+end)
